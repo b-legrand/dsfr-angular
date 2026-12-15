@@ -61,8 +61,12 @@ Les dates exactes sont sur https://angular.dev/reference/releases.
   - déclarer `changeDetection: ChangeDetectionStrategy.OnPush` explicitement (ce n'est pas le comportement par défaut avant la v22, et c'est sans effet en v22) ;
   - utiliser `@Injectable({ providedIn: 'root' })` à la place de `@Service` ;
   - ne pas exposer de Signal Forms dans les API publiques (expérimental en v21).
-- Le fichier `AGENTS.md`, rédigé pour Angular 22, doit être mis à jour avec ces conventions.
-- Le workspace, initialisé en Angular 22, doit être rétrogradé en Angular 21.
+- Le fichier `AGENTS.md`, rédigé pour Angular 22, a été mis à jour avec ces conventions.
+- Le workspace, initialisé en Angular 22, a été rétrogradé en Angular 21 :
+  - `@angular/*` en `^21.2.0`, `@angular/cli` en `^21.2.33` ;
+  - TypeScript en `~5.9.2` (Angular 21.0 et 21.1 n'acceptent pas TypeScript 6) ;
+  - `strict` et `strictTemplates` déclarés explicitement dans `tsconfig.json` (activés par défaut avec TypeScript 6 / Angular 22, mais pas avec TypeScript 5.9 / Angular 21) ;
+  - Node.js 26 n'est pas supporté par Angular 21 : utiliser une version LTS supportée (22 ou 24). Le champ `engines` de `package.json` reprend les versions de Node.js supportées, listées sur https://angular.dev/reference/versions.
 - La matrice CI rallonge le temps d'exécution des pipelines.
 
 ## Alternative écartée

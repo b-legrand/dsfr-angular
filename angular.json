@@ -5,6 +5,5 @@
     "packageManager": "npm"
   },
   "newProjectRoot": "projects",
-  "projects": {
-  }
+  "projects": {}
 }
