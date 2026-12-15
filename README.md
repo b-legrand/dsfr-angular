@@ -9,11 +9,13 @@ Ce projet a été généré avec [Angular CLI](https://github.com/angular/angula
 ## Pourquoi une énième implémentation du DSFR ?
 
 Les alternatives ne nous convenaient pas sur un projet Angular existant.
+
 - `vue-dsfr` obligeait à changer de framework, et donc tout réécrire.
 - `@edugouv/ngx-dsfr` n'est pas modulaire, beaucoup d'apis dépréciées, et avec une approche "inputs de configuration" plutôt que par composition.
 - `@gouvfr/dsfr` doit rester la source unique de vérité du html / CSS des composants de base.
 
 L'objectif de cette implémentation est de :
+
 - fournir des composants Angular modernes et modulaires.
 - S'abstraire des composants du DSFR, tout en gardant un maximum de leur vocabulaire pour faciliter documentation et maintenance
 - Être autonomes sur la maintenance de la librairie selon nos besoins applicatifs.
@@ -22,12 +24,12 @@ L'objectif de cette implémentation est de :
 
 Le projet sera constitué des modules suivants :
 
-| module                  | description                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| dsfr-angular-composants | implémentation fine en angular du DSFR, utilise directement les CSS du DSFR, encapsule le HTML dans des composants réutilisables                        |
+| module                  | description                                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| dsfr-angular-composants | implémentation fine en angular du DSFR, utilise directement les CSS du DSFR, encapsule le HTML dans des composants réutilisables                                 |
 | dsfr-angular-organismes | composants plus riches, utilisant et agrégeant les composants de base, tout ce qui n'est pas fourni par le DSFR, inspiration des API : proche d'angular/material |
-| dsfr-angular-templates  | pages complètes (erreur, 404, login, création de compte), composants "métier" (adresse, nom, etc...)                  |
-| dsfr-angular-graphiques | librairie de tableaux/graphiques, encapsulation de [dsfr-chart](https://github.com/GouvernementFR/dsfr-chart).        |
+| dsfr-angular-templates  | pages complètes (erreur, 404, login, création de compte), composants "métier" (adresse, nom, etc...)                                                             |
+| dsfr-angular-graphiques | librairie de tableaux/graphiques, encapsulation de [dsfr-chart](https://github.com/GouvernementFR/dsfr-chart).                                                   |
 
 Cette approche permettra de livrer indépendamment chaque librairie, typiquement, dans une application micro-frontend, seul le shell aura besoin de `-templates`.
 Et à optimiser les livraisons / build. (Une mise à jour mineure du DSFR n'impacte que `dsfr-angular-components`, pas besoin de relivrer les autres librairies)
@@ -125,7 +127,7 @@ Composants et services d'[Angular Material](https://material.angular.dev/compone
 | Puces (Chips)                                              | Rendu avec les [tags](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/tag) DSFR (sélectionnables, supprimables). À ajouter : saisie libre de valeurs (`matChipInput`), navigation clavier, intégration aux formulaires                                                                                 | [chips](https://material.angular.dev/components/chips)                                                                                             |
 | Sélecteur de date (Datepicker)                             | Le DSFR ne fournit pas de calendrier (champ natif et bloc [Date unique](https://www.systeme-de-design.gouv.fr/version-courante/fr/modeles/blocs-fonctionnels/date-unique)). À construire : calendrier en overlay CDK, plages de dates, `DateAdapter`. Garder le bloc Date unique pour les dates connues (date de naissance) | [datepicker](https://material.angular.dev/components/datepicker)                                                                                   |
 | Sélecteur d'heure (Timepicker)                             | Pas d'équivalent DSFR. Liste d'horaires en overlay sur un champ de saisie, même `DateAdapter` que le datepicker                                                                                                                                                                                                             | [timepicker](https://material.angular.dev/components/timepicker)                                                                                   |
-| Tableau de données (Table)                                 | Le [tableau](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/tableau) DSFR ne fournit que le rendu. À construire sur `@angular/cdk/table` : `DataSource`, colonnes déclaratives, sélection de lignes                                                                                                   | [table](https://material.angular.dev/components/table)                                                                                             |
+| Tableau de données (DataTable)                             | Le [tableau](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/tableau) DSFR ne fournit que le rendu. À construire sur `@angular/cdk/table` : `DataSource`, colonnes déclaratives, sélection de lignes                                                                                                   | [table](https://material.angular.dev/components/table)                                                                                             |
 | Tri de colonnes (Sort Header)                              | Tri des colonnes du tableau, avec `aria-sort`. Vérifier les options de tri du tableau selon la version du DSFR                                                                                                                                                                                                              | [sort](https://material.angular.dev/components/sort)                                                                                               |
 | Pagination de données (Paginator)                          | Rendu avec la [pagination](https://www.systeme-de-design.gouv.fr/version-courante/fr/composants/pagination) DSFR. À ajouter : `PageEvent`, choix de la taille de page, lien avec le `DataSource` du tableau                                                                                                                 | [paginator](https://material.angular.dev/components/paginator)                                                                                     |
 | Champ de formulaire (Form Field)                           | Le DSFR fournit la structure (label, aide, message d'erreur). À ajouter : affichage automatique des erreurs de validation (Reactive Forms / Signal Forms) et `aria-describedby`. Peut aller dans `dsfr-angular-components`                                                                                                  | [form-field](https://material.angular.dev/components/form-field)                                                                                   |
@@ -185,58 +187,134 @@ voir dans [./docs/adr](docs/adr)
 
 ## Outils
 
-### Development server
+### Créer une nouvelle librairie
 
-To start a local development server, run:
+Le workspace ne contient pas d'application, seulement des librairies dans `projects/`. Pour créer une librairie :
+
+```bash
+ng generate library dsfr-angular-composants --prefix=dsfr
+```
+
+Cette commande :
+
+- crée le projet dans `projects/dsfr-angular-composants/` (`ng-package.json`, `package.json`, `src/public-api.ts`, `tsconfig.lib.json`, etc.) ;
+- ajoute le projet dans `angular.json`, avec le builder `@angular/build:ng-packagr` ;
+- ajoute `ng-packagr` dans les `devDependencies` s'il n'est pas déjà présent ;
+- ajoute un alias dans `tsconfig.json` (`paths`) vers `dist/dsfr-angular-composants`, pour utiliser la librairie dans le workspace après un build.
+
+Le `--prefix` définit le préfixe des sélecteurs des composants générés (`dsfr-bouton`, etc.).
+
+### Ajouter un point d'entrée secondaire
+
+Chaque composant est publié dans son propre [point d'entrée secondaire](https://github.com/ng-packagr/ng-packagr/blob/main/docs/secondary-entrypoints.md), par exemple `dsfr-angular-composants/bouton`. ng-packagr détecte automatiquement tous les dossiers qui contiennent un fichier `ng-package.json`.
+
+1. Créer le dossier du point d'entrée à la racine de la librairie (à côté de `src/`) :
+
+   ```text
+   projects/dsfr-angular-composants/
+   ├── ng-package.json          # point d'entrée principal
+   ├── package.json
+   ├── src/
+   │   └── public-api.ts
+   └── bouton/                  # point d'entrée secondaire
+       ├── ng-package.json
+       └── src/
+           ├── public-api.ts
+           └── bouton.ts
+   ```
+
+2. Créer `bouton/ng-package.json` (la configuration minimale suffit) :
+
+   ```json
+   {
+     "lib": {
+       "entryFile": "src/public-api.ts"
+     }
+   }
+   ```
+
+3. Générer le composant dans le point d'entrée :
+
+   ```bash
+   ng generate component bouton --project=dsfr-angular-composants --path=projects/dsfr-angular-composants/bouton/src --flat
+   ```
+
+4. Exporter l'API publique dans `bouton/src/public-api.ts` :
+
+   ```ts
+   export * from './bouton';
+   ```
+
+5. Construire la librairie :
+
+   ```bash
+   ng build dsfr-angular-composants
+   ```
+
+   Le point d'entrée est ajouté au champ `exports` du `package.json` généré dans `dist/`. Les utilisateurs l'importent avec :
+
+   ```ts
+   import { Bouton } from 'dsfr-angular-composants/bouton';
+   ```
+
+Règles :
+
+- Ne pas ajouter de `package.json` dans le dossier du point d'entrée secondaire, `ng-package.json` suffit.
+- Entre deux points d'entrée, importer avec le nom du package (`import { ... } from 'dsfr-angular-composants/icone'`), jamais avec un chemin relatif (`../icone`). ng-packagr calcule l'ordre de build à partir de ces imports.
+- Le point d'entrée principal ne doit pas ré-exporter les points d'entrée secondaires, sinon tout le code est chargé et l'intérêt est perdu.
+
+### Serveur de développement
+
+Pour lancer un serveur de développement local :
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Une fois le serveur lancé, ouvrir le navigateur sur `http://localhost:4200/`. L'application se recharge automatiquement à chaque modification des fichiers sources.
 
-### Code scaffolding
+### Génération de code
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Angular CLI fournit des outils de génération de code. Pour générer un nouveau composant :
 
 ```bash
 ng generate component component-name
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Pour la liste complète des schematics disponibles (`components`, `directives`, `pipes`, etc.) :
 
 ```bash
 ng generate --help
 ```
 
-### Building
+### Build
 
-To build the project run:
+Pour construire le projet :
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Les fichiers compilés sont placés dans le dossier `dist/`. Par défaut, le build de production optimise le projet pour la performance et la rapidité.
 
-### Running unit tests
+### Tests unitaires
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Pour lancer les tests unitaires avec [Vitest](https://vitest.dev/) :
 
 ```bash
 ng test
 ```
 
-### Running end-to-end tests
+### Tests de bout en bout
 
-For end-to-end (e2e) testing, run:
+Pour les tests de bout en bout (e2e) :
 
 ```bash
 ng e2e
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Angular CLI ne fournit pas de framework de tests e2e par défaut. À choisir selon les besoins.
 
-## Additional Resources
+## Ressources
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Pour plus d'informations sur Angular CLI, et la référence complète des commandes, voir la page [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli).
